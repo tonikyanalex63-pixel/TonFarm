@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
+
+<title>TonFarm</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#10100e;color:#fff0c9;font-family:Arial,sans-serif;padding-bottom:85px}
+
+.app{max-width:480px;margin:auto;overflow:hidden;background:#15140f;min-height:100vh}
+
+header{padding:17px 18px;display:flex;align-items:center;justify-content:space-between}
+
+.logo{font-size:24px;font-weight:900;color:#f5cb70;letter-spacing:2px}
+
+.profile{background:#292419;border:1px solid #72552c;padding:9px 13px;border-radius:20px;font-size:12px}
+
+.balance{margin:0 15px;background:linear-gradient(120deg,#302719,#171612);border:1px solid #8a6832;border-radius:17px;padding:16px}
+
+.balance-title{color:#c5a15e;font-size:11px;letter-spacing:2px}
+
+.balance-number{font-size:30px;font-weight:bold;margin:9px 0;color:#ffdb8a}
+
+.balance-footer{display:flex;justify-content:space-between;color:#b7a37d;font-size:11px}
+
+.village{position:relative;margin:15px 12px 0;height:330px;border:2px solid #846332;border-radius:18px;overflow:hidden;background:linear-gradient(#304b42 0%,#47654b 43%,#8a7845 44%,#51452b 100%)}
+
+.sky{position:absolute;top:15px;left:0;width:100%;text-align:center;font-size:38px}
+
+.mountains{position:absolute;top:66px;width:100%;height:100px;background:#30463b;clip-path:polygon(0 100%,20% 15%,38% 75%,60% 5%,100% 100%)}
+
+.mine{position:absolute;top:90px;left:50%;transform:translateX(-50%);width:180px;height:160px;border:7px solid #72502d;border-bottom:0;border-radius:90px 90px 0 0;background:linear-gradient(90deg,#30251a,#090a09 50%,#30251a);box-shadow:0 0 25px #e4a74255}
+
+.mine:before{content:"";position:absolute;top:-27px;left:-10px;width:180px;height:18px;background:#8b6133;border-radius:8px}
+
+.mine-title{position:absolute;top:12px;width:100%;text-align:center;font-size:12px;color:#ffd780;letter-spacing:2px}
+
+.mine-door{position:absolute;bottom:0;left:34px;width:98px;height:105px;border-radius:50% 50% 0 0;background:radial-gradient(ellipse,#000 20%,#19130c 75%);border:3px solid #88612e}
+
+.mine-light{position:absolute;bottom:12px;left:76px;font-size:30px;filter:drop-shadow(0 0 12px orange)}
+
+.tree{position:absolute;font-size:47px;bottom:38px}
+
+.t1{left:7px}.t2{right:7px}.t3{left:65px;bottom:25px}.t4{right:60px;bottom:20px}
+
+.ground{position:absolute;bottom:0;width:100%;height:65px;background:linear-gradient(#75603a,#423522)}
+
+.road{position:absolute;bottom:0;left:40%;width:24%;height:80px;background:#a88b58;clip-path:polygon(35% 0,65% 0,100% 100%,0 100%)}
+
+.village-label{position:absolute;bottom:13px;left:0;width:100%;text-align:center;font-size:11px;letter-spacing:3px;color:#f9d58b}
+
+.section{padding:17px 15px 0}
+
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+
+.section-head h2{font-size:16px;margin:0;color:#f5d28b}
+
+.muted{font-size:11px;color:#a99a7c}
+
+.building{background:linear-gradient(120deg,#28241b,#191813);border:1px solid #66502e;border-radius:15px;margin-bottom:11px;padding:14px}
+
+.build-top{display:flex;align-items:center;gap:13px}
+
+.build-icon{width:57px;height:57px;border-radius:13px;background:#393020;display:grid;place-items:center;font-size:32px;border:1px solid #806035}
+
+.build-info{flex:1}
+
+.build-info strong{font-size:15px}
+
+.build-info small{display:block;color:#a99c80;margin-top:6px;font-size:11px}
+
+.level{font-size:11px;color:#f3ca70;border:1px solid #70562e;border-radius:20px;padding:6px 9px}
+
+.build-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:13px;font-size:11px;color:#bca981}
+
+.upgrade{width:auto;margin:0;background:linear-gradient(120deg,#e8c16b,#a97930);padding:10px 15px;border-radius:9px;font-weight:bold;color:#21190d}
+
+.panel{margin:15px;background:#252117;border:1px solid #71572f;border-radius:15px;padding:16px}
+
+.panel h3{font-size:14px;color:#f4d18a;margin:0 0 12px}
+
+.income-row{display:flex;justify-content:space-between;font-size:12px;margin:10px 0;color:#c6b58f}
+
+.income-row strong{color:#f4cf78}
+
+.withdraw{width:100%;padding:14px;border:1px solid #b68b43;border-radius:12px;background:#322817;color:#ffda8c;font-weight:bold}
+
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:72px;background:#191811;border-top:1px solid #5c4828;display:flex;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom)}
+
+nav button{background:none;border:0;color:#998c72;font-size:11px;width:33%;padding:8px}
+
+nav button span{display:block;font-size:21px;margin-bottom:5px}
+
+nav button.active{color:#f5ce79}
+
+button{cursor:pointer}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+
+ <div class="logo">⚒ TONFARM</div>
+
+ <div class="profile">👤 <span id="username">PLAYER</span></div>
+
+</header>
+
+<div class="balance">
+
+ <div class="balance-title">✦ YOUR FARM BALANCE</div>
+
+ <div class="balance-number"><span id="balance">0.0000</span> TON</div>
+
+ <div class="balance-footer">
+
+  <span>💎 Game balance</span>
+
+  <span id="playerLevel">Level 1</span>
+
+ </div>
+
+</div>
+
+<div class="village">
+
+ <div class="sky">☁️　　☀️　　☁️</div>
+
+ <div class="mountains"></div>
+
+ <div class="mine">
+
+  <div class="mine-title">GOLD MINE</div>
+
+  <div class="mine-door"></div>
+
+  <div class="mine-light">🔥</div>
+
+ </div>
+
+ <div class="tree t1">🌲</div>
+
+ <div class="tree t2">🌲</div>
+
+ <div class="tree t3">🌳</div>
+
+ <div class="tree t4">🌳</div>
+
+ <div class="ground"></div>
+
+ <div class="road"></div>
+
+ <div class="village-label">✦ TONFARM VILLAGE ✦</div>
+
+</div>
+
+<div class="section">
+
+ <div class="section-head">
+
+  <h2>🏰 YOUR BUILDINGS</h2>
+
+  <span class="muted">UPGRADE YOUR VILLAGE</span>
+
+ </div>
+
+ <div id="buildings"></div>
+
+</div>
+
+<div class="panel">
+
+ <h3>💰 FARM STATISTICS</h3>
+
+ <div class="income-row">
+
+  <span>Hourly income</span>
+
+  <strong id="hourly">0.0000 TON</strong>
+
+ </div>
+
+ <div class="income-row">
+
+  <span>Daily income</span>
+
+  <strong id="daily">0.0000 TON</strong>
+
+ </div>
+
+ <div class="income-row">
+
+  <span>Minimum withdrawal</span>
+
+  <strong>0.5 TON</strong>
+
+ </div>
+
+</div>
+
+<div class="panel" id="content">
+
+ <h3>🎮 WELCOME TO TONFARM</h3>
+
+ <div class="income-row">
+
+  <span>Build your village and develop your farm!</span>
+
+ </div>
+
+</div>
+
+<nav>
+
+ <button class="active" onclick="tab('games',this)"><span>🎮</span>Games</button>
+
+ <button onclick="tab('earnings',this)"><span>💰</span>Earnings</button>
+
+ <button onclick="tab('friends',this)"><span>👥</span>Friends</button>
+
+</nav>
+
+</div>
+
+<script>
+
+const tg=window.Telegram?.WebApp;
+
+tg?.ready();
+
+tg?.expand();
+
+const user=tg?.initDataUnsafe?.user;
+
+document.getElementById('username').textContent=
+
+user?.first_name || 'PLAYER';
+
+// Local demo storage. Server persistence is added separately.
+
+const key='tonfarm_demo_'+(user?.id || 'local');
+
+let data;
+
+try { data=JSON.parse(localStorage.getItem(key)); } catch(e) {}
+
+if(!data) data={
+
+ balance:0,
+
+ levels:[1,1,1],
+
+ last:Date.now()
+
+};
+
+const buildings=[
+
+ {name:'Forge',icon:'⚒️',desc:'Produces valuable resources',base:0.001,cost:0.05},
+
+ {name:'Warehouse',icon:'🏚️',desc:'Stores your farm resources',base:0.0005,cost:0.05},
+
+ {name:'Tavern',icon:'🍺',desc:'Develop your village',base:0.0003,cost:0.05}
+
+];
+
+function hourly(){
+
+ return buildings.reduce((sum,b,i)=>sum+b.base*data.levels[i],0);
+
+}
+
+function collect(){
+
+ const now=Date.now();
+
+ const seconds=Math.min((now-data.last)/1000,86400);
+
+ if(seconds>0){
+
+  data.balance+=hourly()*seconds/3600;
+
+ }
+
+ data.last=now;
+
+ save();
+
+}
+
+function save(){
+
+ localStorage.setItem(key,JSON.stringify(data));
+
+}
+
+function upgrade(i){
+
+ collect();
+
+ const cost=buildings[i].cost*Math.pow(1.6,data.levels[i]-1);
+
+ if(data.balance<cost){
+
+  alert('Not enough TON!');
+
+  return;
+
+ }
+
+ data.balance-=cost;
+
+ data.levels[i]++;
+
+ save();
+
+ render();
+
+}
+
+function render(){
+
+ document.getElementById('balance').textContent=data.balance.toFixed(4);
+
+ document.getElementById('hourly').textContent=hourly().toFixed(4)+' TON';
+
+ document.getElementById('daily').textContent=(hourly()*24).toFixed(4)+' TON';
+
+ document.getElementById('playerLevel').textContent='Level '+Math.max(...data.levels);
+
+ document.getElementById('buildings').innerHTML=buildings.map((b,i)=>{
+
+  const level=data.levels[i];
+
+  const cost=b.cost*Math.pow(1.6,level-1);
+
+  return `
+
+   <div class="building">
+
+    <div class="build-top">
+
+     <div class="build-icon">${b.icon}</div>
+
+     <div class="build-info">
+
+      <strong>${b.name}</strong>
+
+      <small>${b.desc}</small>
+
+     </div>
+
+     <div class="level">LVL ${level}</div>
+
+    </div>
+
+    <div class="build-bottom">
+
+     <span>⚡ ${(b.base*level).toFixed(4)} TON / hour</span>
+
+     <button class="upgrade" onclick="upgrade(${i})">
+
+      ⬆ ${cost.toFixed(3)} TON
+
+     </button>
+
+    </div>
+
+   </div>`;
+
+ }).join('');
+
+}
+
+function tab(name,button){
+
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+
+ button.classList.add('active');
+
+ const content=document.getElementById('content');
+
+ if(name==='games'){
+
+  content.innerHTML='<h3>🎮 GAMES</h3><div class="income-row">Welcome to TonFarm Village!</div>';
+
+ }
+
+ if(name==='earnings'){
+
+  content.innerHTML=`
+
+   <h3>💰 EARNINGS</h3>
+
+   <div class="income-row"><span>Balance</span><strong>${data.balance.toFixed(4)} TON</strong></div>
+
+   <div class="income-row"><span>Hourly income</span><strong>${hourly().toFixed(4)} TON</strong></div>
+
+   <div class="income-row"><span>Minimum withdrawal</span><strong>0.5 TON</strong></div>
+
+   <button class="withdraw" onclick="alert('Withdrawal system is not connected yet.')">WITHDRAW</button>`;
+
+ }
+
+ if(name==='friends'){
+
+  content.innerHTML=`
+
+   <h3>👥 FRIENDS</h3>
+
+   <div class="income-row">Invite friends and grow your village!</div>
+
+   <button class="withdraw" onclick="invite()">INVITE FRIENDS</button>`;
+
+ }
+
+}
+
+function invite(){
+
+ if(tg && user){
+
+  tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('https://t.me/'+(tg.initDataUnsafe?.start_param||'') )+'&text='+encodeURIComponent('Join my TonFarm village!'));
+
+ }else{
+
+  alert('Open TonFarm inside Telegram to invite friends.');
+
+ }
+
+}
+
+collect();
+
+render();
+
+setInterval(()=>{
+
+ collect();
+
+ render();
+
+},1000);
+
+</script>
+
+</body>
+
+</html>
